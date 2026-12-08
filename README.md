@@ -1,68 +1,57 @@
-# CodeIgniter 4 Application Starter
+# Ne' Gandeng Tourism Village — Booking System
 
-## What is CodeIgniter?
+A booking and rental platform for **Desa Wisata Ne' Gandeng**, a tourism village in Toraja. Guests can browse and book stays in traditional **Tongkonan** houses and **Alang** rice barns, pay online, and request refunds. Village administrators manage units, coupons, bookings and statistics from one dashboard.
 
-CodeIgniter is a PHP full-stack web framework that is light, fast, flexible and secure.
-More information can be found at the [official site](https://codeigniter.com).
+## Features
 
-This repository holds a composer-installable app starter.
-It has been built from the
-[development repository](https://github.com/codeigniter4/CodeIgniter4).
+**Guests**
+- Register and log in (role-based access)
+- Gallery and detail page for every unit
+- Booking with live availability and **schedule-conflict checking**, so a unit cannot be double-booked
+- Discount coupons validated at checkout
+- Online payment through **Midtrans Snap**
+- Booking history and refund requests
 
-More information about the plans for version 4 can be found in [CodeIgniter 4](https://forum.codeigniter.com/forumdisplay.php?fid=28) on the forums.
+**Administrators**
+- CRUD for units (Tongkonan / Alang) including photos
+- CRUD for discount coupons
+- Booking management and refund approval
+- Statistics page with charts
 
-You can read the [user guide](https://codeigniter.com/user_guide/)
-corresponding to the latest version of the framework.
+## Tech stack
 
-## Installation & updates
+| Layer | Tools |
+| --- | --- |
+| Backend | PHP 8, CodeIgniter 4 (MVC, route filters for `admin` / `user` roles) |
+| Database | MySQL with CodeIgniter migrations |
+| Payment | Midtrans Snap |
+| Frontend | CodeIgniter views, Tailwind CSS |
 
-`composer create-project codeigniter4/appstarter` then `composer update` whenever
-there is a new release of the framework.
+## Running locally
 
-When updating, check the release notes to see if there are any changes you might need to apply
-to your `app` folder. The affected files can be copied or merged from
-`vendor/codeigniter4/framework/app`.
+Requirements: PHP 8.1+, Composer and MySQL.
 
-## Setup
+```bash
+git clone https://github.com/aybs13/Desa_wisata.git
+cd Desa_wisata
+composer install
+cp env .env        # set app.baseURL, database credentials and Midtrans keys
+php spark migrate
+php spark serve    # http://localhost:8080
+```
 
-Copy `env` to `.env` and tailor for your app, specifically the baseURL
-and any database settings.
+## Main routes
 
-## Important Change with index.php
+| Route | Access | Purpose |
+| --- | --- | --- |
+| `/unit`, `/unit/{id}` | public | Unit gallery and details |
+| `/penyewaan/create` | user | New booking with conflict and coupon check |
+| `/penyewaan/bayar/{id}` | user | Payment via Midtrans |
+| `/penyewaan/refund/{id}` | user | Refund request |
+| `/admin/kupon` | admin | Coupon management |
+| `/admin/penyewaan` | admin | Bookings and refunds |
+| `/admin/statistik` | admin | Statistics |
 
-`index.php` is no longer in the root of the project! It has been moved inside the *public* folder,
-for better security and separation of components.
+## Author
 
-This means that you should configure your web server to "point" to your project's *public* folder, and
-not to the project root. A better practice would be to configure a virtual host to point there. A poor practice would be to point your web server to the project root and expect to enter *public/...*, as the rest of your logic and the
-framework are exposed.
-
-**Please** read the user guide for a better explanation of how CI4 works!
-
-## Repository Management
-
-We use GitHub issues, in our main repository, to track **BUGS** and to track approved **DEVELOPMENT** work packages.
-We use our [forum](http://forum.codeigniter.com) to provide SUPPORT and to discuss
-FEATURE REQUESTS.
-
-This repository is a "distribution" one, built by our release preparation script.
-Problems with it can be raised on our forum, or as issues in the main repository.
-
-## Server Requirements
-
-PHP version 8.1 or higher is required, with the following extensions installed:
-
-- [intl](http://php.net/manual/en/intl.requirements.php)
-- [mbstring](http://php.net/manual/en/mbstring.installation.php)
-
-> [!WARNING]
-> - The end of life date for PHP 7.4 was November 28, 2022.
-> - The end of life date for PHP 8.0 was November 26, 2023.
-> - If you are still using PHP 7.4 or 8.0, you should upgrade immediately.
-> - The end of life date for PHP 8.1 will be December 31, 2025.
-
-Additionally, make sure that the following extensions are enabled in your PHP:
-
-- json (enabled by default - don't turn it off)
-- [mysqlnd](http://php.net/manual/en/mysqlnd.install.php) if you plan to use MySQL
-- [libcurl](http://php.net/manual/en/curl.requirements.php) if you plan to use the HTTP\CURLRequest library
+**Ayub Rantesalu** — [GitHub](https://github.com/aybs13) · ayubrantesalu7@gmail.com
