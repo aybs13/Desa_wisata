@@ -1,56 +1,86 @@
 # Ne' Gandeng Tourism Village — Booking System
 
-A booking and rental platform for **Desa Wisata Ne' Gandeng**, a tourism village in Toraja. Guests can browse and book stays in traditional **Tongkonan** houses and **Alang** rice barns, pay online, and request refunds. Village administrators manage units, coupons, bookings and statistics from one dashboard.
+Online booking for **Desa Wisata Ne' Gandeng**, a tourism village in Toraja. Guests book a night in a traditional **Tongkonan** house or an **Alang** (rice barn), apply a discount coupon, and pay through **Midtrans Snap**. The booking is confirmed automatically once Midtrans reports the payment. Village staff manage units, coupons, bookings and refunds from an admin panel.
 
 ## Features
 
 **Guests**
-- Register and log in (role-based access)
-- Gallery and detail page for every unit
-- Booking with live availability and **schedule-conflict checking**, so a unit cannot be double-booked
-- Discount coupons validated at checkout
-- Online payment through **Midtrans Snap**
-- Booking history and refund requests
+- Landing page, unit catalog and unit detail pages
+- Booking form with a live price summary (nights × nightly price, coupon discount)
+- Availability check: a unit cannot be double-booked; check-out day can be the next guest's check-in
+- Payment through Midtrans Snap (QRIS, e-wallets, bank transfer)
+- "My bookings" with status, pay again, cancel unpaid bookings, request a refund (with WhatsApp contact)
 
-**Administrators**
-- CRUD for units (Tongkonan / Alang) including photos
-- CRUD for discount coupons
-- Booking management and refund approval
-- Statistics page with charts
+**Admins**
+- Dashboard: revenue per month, unpaid bookings, refunds waiting, upcoming guests
+- Bookings: filter by status, search, change status, process refunds
+- Units: CRUD with photo upload; units with booking history are deactivated instead of deleted
+- Coupons: percentage or fixed amount, validity dates, active/inactive
+
+## Security and correctness
+
+- Passwords hashed with `password_hash()`; old plain-text passwords are re-hashed automatically on next login
+- Every route behind login and role filters (`role:user`, `role:admin`); guests only see and change their own bookings
+- CSRF protection on all forms; destructive actions use POST
+- Prices, discounts and availability are calculated on the server (`app/Libraries/Quote.php`); the form only previews them
+- Midtrans notifications are verified with `signature_key` (SHA-512), the paid amount is checked, and a booking moves from *pending* to *paid* only once
+- Midtrans keys and database credentials live in `.env`, not in the code
+- Database-agnostic queries (tested on MySQL-compatible schema and SQLite)
 
 ## Tech stack
 
-| Layer | Tools |
-| --- | --- |
-| Backend | PHP 8, CodeIgniter 4 (MVC, route filters for `admin` / `user` roles) |
-| Database | MySQL with CodeIgniter migrations |
-| Payment | Midtrans Snap |
-| Frontend | CodeIgniter views, Tailwind CSS |
+PHP 8.2+ · CodeIgniter 4.7 · MySQL/MariaDB · Midtrans PHP SDK · plain CSS (no framework)
 
 ## Running locally
-
-Requirements: PHP 8.1+, Composer and MySQL.
 
 ```bash
 git clone https://github.com/aybs13/Desa_wisata.git
 cd Desa_wisata
 composer install
-cp env .env        # set app.baseURL, database credentials and Midtrans keys
-php spark migrate
-php spark serve    # http://localhost:8080
+cp env .env
 ```
 
-## Main routes
+Edit `.env`:
 
-| Route | Access | Purpose |
-| --- | --- | --- |
-| `/unit`, `/unit/{id}` | public | Unit gallery and details |
-| `/penyewaan/create` | user | New booking with conflict and coupon check |
-| `/penyewaan/bayar/{id}` | user | Payment via Midtrans |
-| `/penyewaan/refund/{id}` | user | Refund request |
-| `/admin/kupon` | admin | Coupon management |
-| `/admin/penyewaan` | admin | Bookings and refunds |
-| `/admin/statistik` | admin | Statistics |
+```ini
+CI_ENVIRONMENT = development
+app.baseURL = 'http://localhost:8080/'
+
+database.default.hostname = localhost
+database.default.database = desa_wisata
+database.default.username = root
+database.default.password =
+database.default.DBDriver = MySQLi
+
+midtrans.serverKey = SB-Mid-server-xxxx
+midtrans.clientKey = SB-Mid-client-xxxx
+midtrans.isProduction = false
+
+wisata.whatsapp = 6281234567890
+```
+
+```bash
+php spark migrate
+php spark db:seed DemoSeeder   # admin@negandeng.test / admin123, tamu@negandeng.test / tamu12345
+php spark serve
+```
+
+Migrations only create missing tables and columns, so an existing database keeps its data.
+
+Set the **Payment Notification URL** in the Midtrans dashboard to `https://<your-domain>/payment/notify`.
+
+## Project structure
+
+```
+app/
+├─ Controllers/          Home, Units, Auth, Bookings, Payment, Admin/{Dashboard,Bookings,Units,Coupons}
+├─ Libraries/            Quote (pricing + availability), Payments (Midtrans)
+├─ Models/               UserModel, UnitModel, BookingModel, CouponModel
+├─ Filters/              AuthFilter, RoleFilter
+├─ Database/             migrations + DemoSeeder
+└─ Views/                site layout, admin layout, pages
+public/css/app.css       design system
+```
 
 ## Author
 

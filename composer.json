@@ -1,17 +1,11 @@
 {
-    "name": "codeigniter4/appstarter",
-    "description": "CodeIgniter4 starter app",
+    "name": "aybs13/desa-wisata-ne-gandeng",
+    "description": "Booking system for Ne' Gandeng tourism village, Toraja (CodeIgniter 4)",
     "license": "MIT",
     "type": "project",
-    "homepage": "https://codeigniter.com",
-    "support": {
-        "forum": "https://forum.codeigniter.com/",
-        "source": "https://github.com/codeigniter4/CodeIgniter4",
-        "slack": "https://codeigniterchat.slack.com"
-    },
     "require": {
-        "php": "^8.1",
-        "codeigniter4/framework": "^4.0",
+        "php": "^8.2",
+        "codeigniter4/framework": "^4.7",
         "midtrans/midtrans-php": "^2.6"
     },
     "require-dev": {

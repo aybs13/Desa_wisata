@@ -6,11 +6,7 @@ use CodeIgniter\Model;
 
 class UserModel extends Model
 {
-    protected $table = 'users';
-    protected $allowedFields = [
-        'username', 
-        'email', 
-        'password', 
-        'role'
-    ];
+    protected $table         = 'users';
+    protected $returnType    = 'array';
+    protected $allowedFields = ['username', 'email', 'password', 'role'];
 }

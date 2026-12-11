@@ -5,55 +5,54 @@ use CodeIgniter\Router\RouteCollection;
 /**
  * @var RouteCollection $routes
  */
+
+// Public
 $routes->get('/', 'Home::index');
+$routes->get('unit', 'Units::index');
+$routes->get('unit/(:num)', 'Units::show/$1');
 
-$routes->get('/register', 'Auth::register');
-$routes->post('/register/process', 'Auth::registerProcess');
-$routes->get('/login', 'Auth::login');
-$routes->post('/login/process', 'Auth::loginProcess');
-$routes->get('/logout', 'Auth::logout');
+// Auth
+$routes->get('login', 'Auth::login');
+$routes->post('login', 'Auth::attempt');
+$routes->get('register', 'Auth::register');
+$routes->post('register', 'Auth::store');
+$routes->post('logout', 'Auth::logout', ['filter' => 'auth']);
 
-// Dashboard hanya untuk Admin
-$routes->get('/dashboard', 'Dashboard::index', ['filter' => 'role:admin']);
-$routes->group('admin', ['filter' => 'role:admin'], function($routes) {
-    $routes->get('kupon', 'AdminKupon::index');
-    $routes->get('kupon/create', 'AdminKupon::create');
-    $routes->post('kupon/store', 'AdminKupon::store');
-    $routes->get('kupon/edit/(:num)', 'AdminKupon::edit/$1');
-    $routes->post('kupon/update/(:num)', 'AdminKupon::update/$1');
-    $routes->get('kupon/delete/(:num)', 'AdminKupon::delete/$1');
-    $routes->get('statistik', 'Admin\StatistikController::index');
-    $routes->get('refund', 'Admin\Refund::index');
-    $routes->get('penyewaan', 'Admin\Penyewaan::index');
-    $routes->get('penyewaan/editRefund/(:num)', 'Admin\Penyewaan::editRefund/$1');
-    $routes->post('penyewaan/updateRefund/(:num)', 'Admin\Penyewaan::updateRefund/$1');
+// Guests (role user)
+$routes->group('penyewaan', ['filter' => 'role:user'], static function ($routes) {
+    $routes->get('/', 'Bookings::index');
+    $routes->get('baru', 'Bookings::new');
+    $routes->get('quote', 'Bookings::quote');
+    $routes->post('/', 'Bookings::create');
+    $routes->get('(:num)/bayar', 'Bookings::pay/$1');
+    $routes->get('(:num)/status', 'Bookings::status/$1');
+    $routes->post('(:num)/batal', 'Bookings::cancel/$1');
+    $routes->get('(:num)/refund', 'Bookings::refund/$1');
+    $routes->post('(:num)/refund', 'Bookings::requestRefund/$1');
 });
 
-// Penyewaan hanya untuk User
-$routes->get('/penyewaan', 'Penyewaan::index', ['filter' => 'role:user']);
-$routes->get('/penyewaan/create', 'Penyewaan::create', ['filter' => 'role:user']);
-$routes->post('/penyewaan/store', 'Penyewaan::store', ['filter' => 'role:user']);
-$routes->get('/penyewaan/bayar/(:num)', 'Penyewaan::bayar/$1', ['filter' => 'role:user']);
-$routes->post('/penyewaan/delete/(:num)', 'Penyewaan::delete/$1', ['filter' => 'role:user']);
-$routes->post('/penyewaan/updateStatus/(:num)', 'Penyewaan::updateStatus/$1');
-$routes->get('/penyewaan/unit-tersedia', 'Penyewaan::getUnitTersedia', ['filter' => 'role:user']);
-$routes->post('/penyewaan/get-unit-terpakai', 'Penyewaan::getUnitTerpakai', ['filter' => 'role:user']);
-$routes->post('/penyewaan/cek-jadwal', 'Penyewaan::cekJadwal', ['filter' => 'role:user']);
-$routes->get('/penyewaan/cek-bentrok', 'Penyewaan::cekBentrok', ['filter' => 'role:user']);
-$routes->get('/penyewaan/cek-kupon', 'Penyewaan::cekKupon', ['filter' => 'role:user']);
-$routes->get('/penyewaan/detail-unit/(:num)', 'Penyewaan::detailUnit/$1');
-$routes->get('/penyewaan/refund/(:num)', 'Penyewaan::refund/$1', ['filter' => 'role:user']);
-$routes->post('/penyewaan/refund/submit/(:num)', 'Penyewaan::submitRefund/$1', ['filter' => 'role:user']);
+// Midtrans HTTP notification (server to server, CSRF exempt, signature checked)
+$routes->post('payment/notify', 'Payment::notify');
 
+// Admin
+$routes->group('admin', ['filter' => 'role:admin'], static function ($routes) {
+    $routes->get('/', 'Admin\Dashboard::index');
 
-$routes->get('/galeri-unit', 'Unit::galeri');
-$routes->get('/unit', 'Unit::index');                // Menampilkan galeri semua unit
-$routes->get('/unit/(:num)', 'Unit::detail/$1');
-$routes->get('/unit/create', 'Unit::create');
-$routes->post('/unit/store', 'Unit::store');
-$routes->get('/unit/edit/(:num)', 'Unit::edit/$1');
-$routes->post('/unit/update/(:num)', 'Unit::update/$1');
-$routes->post('/unit/delete/(:num)', 'Unit::delete/$1');
+    $routes->get('penyewaan', 'Admin\Bookings::index');
+    $routes->post('penyewaan/(:num)/status', 'Admin\Bookings::setStatus/$1');
+    $routes->post('penyewaan/(:num)/refund', 'Admin\Bookings::setRefund/$1');
 
+    $routes->get('unit', 'Admin\Units::index');
+    $routes->get('unit/baru', 'Admin\Units::new');
+    $routes->post('unit', 'Admin\Units::create');
+    $routes->get('unit/(:num)/edit', 'Admin\Units::edit/$1');
+    $routes->post('unit/(:num)', 'Admin\Units::update/$1');
+    $routes->post('unit/(:num)/hapus', 'Admin\Units::delete/$1');
 
-
+    $routes->get('kupon', 'Admin\Coupons::index');
+    $routes->get('kupon/baru', 'Admin\Coupons::new');
+    $routes->post('kupon', 'Admin\Coupons::create');
+    $routes->get('kupon/(:num)/edit', 'Admin\Coupons::edit/$1');
+    $routes->post('kupon/(:num)', 'Admin\Coupons::update/$1');
+    $routes->post('kupon/(:num)/hapus', 'Admin\Coupons::delete/$1');
+});
